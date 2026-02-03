@@ -36,6 +36,9 @@ def open_file():
 
     data_selected['goal_participation'] = get_total_goals(df)
 
+    for index, row in data_selected.iterrows():
+        print(f"{row['player name']} - Goal Participation: {row['goal_participation']}")
+
     data_selected['skill_score'] = (
         (data_selected['win percentage'] * 17) +
         (data_selected['score per game'] * 15) +
@@ -65,10 +68,14 @@ def open_file():
 
     # Create a bar plot
     plt.figure(figsize=(10, 5))
-    sns.barplot(x='skill_score', y='player name', data=skill_rating)
+    ax = sns.barplot(x='skill_score', y='player name', data=skill_rating, palette="Blues")
     plt.title('Skill Score by Player')
     plt.xlabel('Skill Score')
     plt.ylabel('Player Name')
+
+    # Add skill score values at the end of each bar
+    for index, value in enumerate(skill_rating['skill_score']):
+        ax.text(value, index, f'{value:.2f}', color='black', va="center")
 
     # Clear previous plot
     for widget in frame_plot.winfo_children():
@@ -97,7 +104,4 @@ btn_open_file.pack()
 frame_plot = tk.Frame(root)
 frame_plot.pack(side=tk.BOTTOM, fill=tk.BOTH, expand=True)
 
-
-
-# Start the Tkinter main loop
 root.mainloop()
