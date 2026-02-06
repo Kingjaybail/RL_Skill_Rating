@@ -5,7 +5,7 @@ import mongo_connection
 import viewer
 
 
-# fetcher.main() # polls ballchasing to get player replays uploaded into db
+fetcher.main() # polls ballchasing to get player replays uploaded into db
 """
 charlie - 92d592a4af704a97b95a573795d75c62
 caleb - 7459d63b4a9e438ab084abc973a14a99
