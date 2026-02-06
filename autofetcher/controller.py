@@ -1,27 +1,37 @@
-import pandas as pd
-import time
-from ballchasing_api import fetch_games_by_uploader, fetch_replay, get_player_stats_from_replay
-from skill_model import build_player_averages, compute_skill_score, rank_players
+import json
+import ballchasing_api
+import fetcher
+import mongo_connection
+import viewer
 
-id_list = {'jay': '76561198891836645', 'cory': '76561198990444917'}
 
-UPLOADER_ID = id_list['jay']
-COUNT = 5
+# fetcher.main() # polls ballchasing to get player replays uploaded into db
+"""
+charlie - 92d592a4af704a97b95a573795d75c62
+caleb - 7459d63b4a9e438ab084abc973a14a99
+cory - 1e52c2f7e1cf46968900b8b5c9604334
+jon - 3201c5a9ce8145c484fe600f20471427
+"""
 
-data = fetch_games_by_uploader(UPLOADER_ID, COUNT)
 
-all_player_stats = []
-for game in data["list"]:
-    replay = fetch_replay(game["id"])
-    all_player_stats.extend(get_player_stats_from_replay(replay))
-    print(f"fetched: {game['id']}")
-    time.sleep(1.5)
+id_list = {'jay': '76561198891836645', 'cory': '1e52c2f7e1cf46968900b8b5c9604334', 
+            'chayce': '76561198333574832', 'charlie': '92d592a4af704a97b95a573795d75c62',
+            'caleb': '1e52c2f7e1cf46968900b8b5c9604334', 'caius': '76561198799394913',
+            'logan': '76561199007675525', 'jon': '3201c5a9ce8145c484fe600f20471427'}
 
-df = pd.DataFrame(all_player_stats)
-
-data_selected = build_player_averages(df)
-data_selected = compute_skill_score(data_selected, k=8)
-skill_rating = rank_players(data_selected)
-
-for _, row in skill_rating.iterrows():
-    print(f"{row['player name']} (Rank: {row['rank']}) - Skill Score: {row['skill_score']:.5f} - games played: {row['games played']}")
+  
+for name, id in id_list.items():
+  data = mongo_connection.fetch_player_data(name)
+  player_stats = []
+  cnt = 0
+  for replay in data:
+    for team_color in ["blue", "orange"]:
+      team = replay.get(team_color, {})
+      for player in team.get("players", []):
+        if player.get("id", {}).get("id") == id:
+          cnt+=1
+          player_stats.append(player)
+          
+  viewer.plot_player_stat_chart(player_stats, name)
+  print(f"{name}'s replays: {cnt}")
+  
