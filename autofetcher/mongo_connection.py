@@ -2,8 +2,11 @@ import json
 from pymongo.mongo_client import MongoClient
 from pymongo.server_api import ServerApi
 from pymongo.errors import PyMongoError
+import os, dotenv
 
-uri = "mongodb+srv://admin:defnotadmin@rlstats.l2bvuxr.mongodb.net/?appName=rlstats"
+dotenv.load_dotenv()
+
+uri = os.getenv("mongo_uri") 
 
 client = MongoClient(uri, server_api=ServerApi("1"))
 
