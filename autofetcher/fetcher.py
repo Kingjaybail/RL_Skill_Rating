@@ -4,17 +4,17 @@ from ballchasing_api import fetch_games_by_uploader, fetch_replay, get_player_st
 import mongo_connection
 
 def main():
-    id_list = {'jay': '76561198891836645', 'cory': '76561198990444917', 
-            'chayce': '76561198333574832', 'charlie': '76561199849727146',
-            'caleb': '76561199538145896', 'caius': '76561198799394913',
-            'logan': '76561199007675525', 'jon': '76561199084618695'}
+    id_list = { 'jay': '76561198891836645', 'cory': '76561198990444917', 
+                'chayce': '76561198333574832', 'charlie': '76561199849727146',
+                'caleb': '76561199538145896', 'caius': '76561198799394913',
+                'logan': '76561199007675525', 'jon': '76561199084618695'}
 
     
     for name, id in id_list.items():
 
         UPLOADER_ID = id_list[name]
         
-        COUNT = 2
+        COUNT = 50
         
         data = fetch_games_by_uploader(UPLOADER_ID, COUNT)
 
@@ -22,8 +22,12 @@ def main():
         for game in data["list"]:
             replay = fetch_replay(game["id"])
             all_player_stats.extend(get_player_stats_from_replay(replay))
+
             print(f"fetching: {game['id']}")
-            mongo_connection.insert_replay(replay, UPLOADER_ID, name)
-            time.sleep(1.5)
+            data = mongo_connection.insert_replay(replay, UPLOADER_ID, name)
             
-main()
+            if data == None:
+                break
+                
+            
+            time.sleep(1.5)

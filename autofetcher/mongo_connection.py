@@ -17,7 +17,7 @@ def ensure_indexes():
     players_col.create_index("username", unique=True)
     players_col.create_index([("_id", 1), ("replays.id", 1)])
 
-def insert_players(id_dict: dict[str, str]):
+def insert_players(id_dict):
     for username, steam_id in id_dict.items():
         players_col.update_one(
             {"_id": steam_id},
@@ -25,7 +25,7 @@ def insert_players(id_dict: dict[str, str]):
             upsert=True,
         )
 
-def insert_replay(replay: dict, player_id: str, username: str):
+def insert_replay(replay, player_id, username):
     replay_id = replay.get("id")
     if not replay_id:
         return
@@ -42,6 +42,7 @@ def insert_replay(replay: dict, player_id: str, username: str):
         {"_id": player_id, "replays.id": replay_id},
         {"_id": 1},
     )
+    
     if already:
         print(f"Replay already exists skipping: {replay_id}")
         return
@@ -64,13 +65,11 @@ def fetch_player_data(username):
         {"username": username},
         {"_id": 0, "replays.raw": 1},
     )
-    if not doc:
-        return []
 
-    return [r["raw"] for r in doc.get("replays", []) if "raw" in r]
+    replays = doc.get("replays", []) if doc else []
+    raws = []
+    for r in replays:
+        if "raw" in r:
+            raws.append(r["raw"])
 
-def wipe_all_replays():
-    players_col.update_many({}, {"$set": {"replays": []}})
-
-def drop_players_collection():
-    players_col.drop()
+    return raws
