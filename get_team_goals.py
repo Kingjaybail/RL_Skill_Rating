@@ -25,4 +25,4 @@ def get_total_goals(df):
         return data_selected['goal_participation'].tolist()
     except Exception as e:
         print(f"ERROR HELPO WHY: {e}")
-        return "FUck you"
+        return "Unable to retrieve goal participation values"
